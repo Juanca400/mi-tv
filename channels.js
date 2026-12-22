@@ -11,6 +11,10 @@ const CHANNELS = [
     url: 'https://6c849fb3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctbXhfRklGQVBsdXNTcGFuaXNoLTFfSExT/playlist.m3u8' },
   { id: 'fifa-es', cat: 'futbol', name: 'FIFA+ España', info: 'Otra programación de FIFA+ en español', color: '#0e7490',
     url: 'https://d63fabad.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWVzX0ZJRkFQbHVzU3BhbmlzaF9ITFM/playlist.m3u8' },
+  { id: 'bein-xtra', cat: 'futbol', name: 'beIN Sports XTRA Ñ', info: 'Fútbol y deportes en español', color: '#86198f',
+    url: 'https://amg01334-beinsportsllc-beinxtraesp-localnow-aekzc.amagi.tv/playlist.m3u8' },
+  { id: 'top-barca', cat: 'futbol', name: 'Top Barça', info: 'Partidos y programas del Barcelona', color: '#9f1239',
+    url: 'https://amg17560-fcb-amg17560c2-rakuten-es-4889.playouts.now.amagi.tv/playlist/amg17560-fcbarcelona-topbarcaspanish-rakutenes/playlist.m3u8' },
   { id: 'rmtv', cat: 'futbol', name: 'Real Madrid TV', info: 'Canal oficial del Real Madrid, en inglés', color: '#6d28d9',
     url: 'https://rmtv.akamaized.net/hls/live/2043154/rmtv-en-web/master.m3u8' },
   { id: 'tyc', cat: 'futbol', name: 'TyC Sports', info: 'Deportes y debate desde Argentina', color: '#0369a1',
@@ -23,6 +27,8 @@ const CHANNELS = [
     url: 'https://streaming.rtvc.gov.co/TV_Senal_Colombia_live/smil:live.smil/playlist.m3u8' },
   { id: 'institucional', cat: 'nacional', name: 'Canal Institucional', info: 'Canal público del Estado', color: '#1d4ed8',
     url: 'https://streaming.rtvc.gov.co/TV_CanalInstitucional_live/smil:live.smil/playlist.m3u8' },
+  { id: 'rcn-mas', cat: 'nacional', name: 'RCN Más', info: 'Novelas y series de RCN', color: '#c2410c',
+    url: 'https://rcntv-rcnmas-1-us.plex.wurl.tv/playlist.m3u8' },
 
   /* ---- Colombia: regionales ---- */
   { id: 'telepacifico', cat: 'regional', name: 'Telepacífico', info: 'Valle, Cauca, Nariño y Chocó', color: '#0f766e',
