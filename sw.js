@@ -1,7 +1,7 @@
 // Guarda la app en el teléfono para que abra rápido. Los canales y las películas siempre necesitan internet.
 // Mi Música y Mi TV comparten dominio en GitHub Pages: aquí solo se borran cachés viejas de Mi TV.
 const PREFIX = 'mi-tv-';
-const CACHE = PREFIX + 'v2';
+const CACHE = PREFIX + 'v3';
 const ASSETS = [
   './', './index.html', './style.css', './channels.js', './app.js', './manifest.webmanifest',
   './vendor/hls.light.min.js', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',

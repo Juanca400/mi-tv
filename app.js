@@ -529,9 +529,10 @@ function readAddress(text, direct) {
   let u;
   try { u = new URL(t); } catch { return { error: 'Esa dirección no es válida. Revisa que esté completa.' }; }
   const video = direct || /\.(m3u8|mp4)($|[?#&/])/i.test(u.href);
-  if (u.protocol === 'http:' && video) return { error: 'Esta señal empieza por http y el celular la bloquea. Busca la misma con https.' };
   if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) return { error: 'La dirección debe empezar por https://' };
-  return { url: u.href, web: !video };
+  // Una página https no puede reproducir video http (el navegador lo bloquea): esas señales se abren aparte.
+  const http = u.protocol === 'http:' && video;
+  return { url: u.href, web: !video || http, http };
 }
 function stopTest() {
   testSeq++;
@@ -565,8 +566,8 @@ function describeAddress() {
   const text = $('addUrl').value.trim();
   const a = readAddress(text, $('addDirect').checked);
   $('addKind').textContent = !text ? 'Pega la dirección de la señal (.m3u8) o de la página del canal.'
-    : a.error ? '' : a.web ? 'Es una página: se abrirá aparte, fuera de la app.' : 'Es una señal: se verá dentro de la app.';
-  $('addDirectWrap').hidden = !text || (!a.web && !$('addDirect').checked) || !!a.error && !$('addDirect').checked;
+    : a.error ? '' : a.http ? 'Esta señal es http: el navegador no la deja ver dentro de la app, así que se abrirá aparte.' : a.web ? 'Es una página: se abrirá aparte, fuera de la app.' : 'Es una señal: se verá dentro de la app.';
+  $('addDirectWrap').hidden = !text || (a.http && !$('addDirect').checked) || (!a.web && !$('addDirect').checked) || !!a.error && !$('addDirect').checked;
   $('addTry').hidden = !!text && !a.error && a.web;
 }
 function addMode(m) {
@@ -663,7 +664,7 @@ $('manyForm').onsubmit = e => {
   e.preventDefault();
   const { out, bad, dup } = parseMany($('manyText').value, $('manyCat').value);
   if (!out.length) {
-    $('manyErr').textContent = dup ? 'Esos canales ya los tienes.' : bad ? 'Ninguna dirección sirve. Las señales deben empezar por https.' : 'Escribe al menos un canal con su dirección.';
+    $('manyErr').textContent = dup ? 'Esos canales ya los tienes.' : bad ? 'Ninguna dirección sirve. Revisa que estén completas y empiecen por http o https.' : 'Escribe al menos un canal con su dirección.';
     return;
   }
   custom.push(...out);
