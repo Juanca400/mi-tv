@@ -1,1 +1,24 @@
-# mi-tv
+# Mi TV — app web (PWA)
+
+Fútbol, canales de Colombia y películas gratis, con el mismo diseño de Mi Música.
+
+## Qué trae
+- **Fútbol**: canales de fútbol en vivo, marcadores y próximos partidos, y enlaces a los canales oficiales de YouTube.
+- **TV**: canales públicos y de noticias de Colombia. Caracol, RCN y varios regionales se abren en su página oficial.
+- **Películas**: cine de dominio público o Creative Commons de Internet Archive, con subtítulos si los trae. Recuerda dónde quedaste.
+- **Mi lista**: canales y películas favoritas, guardadas en este dispositivo.
+- **Agregar canal**: para sumar una señal `.m3u8` que ya tengas.
+
+## Ponerla en internet (GitHub Pages, gratis)
+1. Crea un repositorio público llamado `mi-tv`.
+2. "Add file" → "Upload files" → arrastra TODO el contenido de esta carpeta (incluidas `icons` y `vendor`) → "Commit changes".
+3. Settings → Pages → "Deploy from a branch" → `main` / `(root)` → Save.
+4. En 1-2 minutos estará en `https://TU-USUARIO.github.io/mi-tv/`.
+
+En el iPhone: abre el enlace en Safari → Compartir → "Agregar a pantalla de inicio".
+
+## Cambiar canales
+Edita `channels.js`. Solo van señales gratuitas del propio canal, con `https`. Una señal puede dejar de funcionar si el canal cambia su dirección.
+
+## Probarla en el PC
+`python -m http.server 8765` y abre http://localhost:8765

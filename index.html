@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi TV">
+<meta name="theme-color" content="#090e0c">
+<meta name="description" content="Fútbol, canales de Colombia y películas gratis.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Mi TV</title>
+</head>
+<body>
+  <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 8 3.8 2.8-1.4 4.4H9.6l-1.4-4.4zM12 8V3.2M15.8 10.8l4.7-1.6M14.4 15.2l2.8 4M9.6 15.2l-2.8 4M8.2 10.8 3.5 9.2"/></symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="m8 3 4 4 4-4"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.5 4.5a5 5 0 0 0-7 0L12 6l-1.5-1.5a5 5 0 0 0-7 7L12 20l8.5-8.5a5 5 0 0 0 0-7z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  </svg>
+
+  <header class="top">
+    <div class="brand"><span class="brand-mark"><svg class="ui-icon"><use href="#i-tv"/></svg></span><div><span class="eyebrow">FÚTBOL, TV Y CINE</span><h1 id="viewTitle">Mi TV</h1></div></div>
+    <button id="addBtn" class="btn-add" type="button"><svg class="ui-icon"><use href="#i-plus"/></svg><span>Agregar canal</span></button>
+  </header>
+
+  <main class="app-content">
+  <section id="home" aria-label="Inicio">
+    <div class="home-hero">
+      <div class="hero-copy"><span class="eyebrow">FÚTBOL PRIMERO</span><h2>Prende<br>el fútbol.</h2><p>Canales de fútbol, marcadores,<br>televisión colombiana y cine gratis.</p><button id="heroPlay" class="primary-btn" type="button"><svg class="ui-icon"><use href="#i-play"/></svg><span></span></button></div>
+      <div class="hero-art" aria-hidden="true"><svg class="pitch" viewBox="0 0 220 300"><rect x="4" y="4" width="212" height="292" rx="6"/><path d="M4 150h212M55 4v44h110V4M55 296v-44h110v44M85 4v16h50V4M85 296v-16h50v16"/><circle cx="110" cy="150" r="32"/><circle class="dot" cx="110" cy="150" r="5"/></svg></div>
+    </div>
+    <div class="section-heading"><div><h2>Partidos</h2><p>En vivo y próximos días.</p></div><button class="text-btn" data-go="futbol">Ver todos</button></div>
+    <div data-matches="4" class="matches"></div>
+    <div data-hide-empty="favs"><div class="section-heading"><div><h2>Mi lista</h2><p>Tus canales y películas, a un toque.</p></div><button class="text-btn" data-go="fav">Ver todo</button></div><div class="media-shelf" data-shelf="favs"></div></div>
+    <div data-hide-empty="resume"><div class="section-heading"><div><h2>Seguir viendo</h2></div></div><div class="media-shelf" data-shelf="resume"></div></div>
+    <div class="section-heading"><div><h2>Canales de fútbol</h2></div></div>
+    <div class="media-shelf" data-shelf="futbol"></div>
+    <div class="section-heading"><div><h2>TV de Colombia</h2></div><button class="text-btn" data-go="tv">Ver todos</button></div>
+    <div class="media-shelf" data-shelf="colombia"></div>
+  </section>
+
+  <section id="futbol" class="hidden" aria-label="Fútbol">
+    <div class="section-heading"><div><h2>Canales de fútbol</h2><p>En vivo, dentro de la app.</p></div></div>
+    <div class="media-shelf" data-shelf="futbol"></div>
+    <div class="section-heading"><div><h2>En los canales oficiales</h2><p>Aquí pasan gratis algunos partidos. Se abren aparte.</p></div></div>
+    <div class="list" data-links="futbol"></div>
+    <div class="section-heading"><div><h2>Partidos</h2><p>Hora de tu teléfono.</p></div><button id="reloadMatches" class="text-btn" type="button">Actualizar</button></div>
+    <div data-matches="60" class="matches"></div>
+  </section>
+
+  <section id="tv" class="hidden" aria-label="Televisión">
+    <div class="tools"><input id="tvQ" class="field" type="search" placeholder="Buscar canal" aria-label="Buscar canal" autocomplete="off"></div>
+    <div class="tabs" id="tvCats" role="group" aria-label="Filtrar canales"></div>
+    <div id="tvList" class="list"></div>
+    <div id="tvLinks"><div class="section-heading"><div><h2>Caracol, RCN y más</h2><p>Se ven gratis en sus páginas oficiales.</p></div></div>
+    <div class="list" data-links="tv"></div></div>
+  </section>
+
+  <section id="cine" class="hidden" aria-label="Películas">
+    <div id="cineBrowse">
+      <form id="cineForm" class="tools search-form" autocomplete="off">
+        <input id="cineQ" class="field" type="search" enterkeyhint="search" placeholder="Buscar película" aria-label="Buscar película">
+        <button class="search-submit" type="submit" aria-label="Buscar"><svg class="ui-icon"><use href="#i-search"/></svg></button>
+      </form>
+      <div class="tabs" id="cineCats" role="group" aria-label="Filtrar películas"></div>
+      <p id="cineHint" class="hint muted" role="status"></p>
+      <div id="cineGrid" class="poster-grid"></div>
+      <button id="cineMore" class="pill more hidden" type="button">Ver más películas</button>
+      <div class="section-heading"><div><h2>Más cine gratis</h2><p>Plataformas legales que se abren aparte.</p></div></div>
+      <div class="list" data-links="cine"></div>
+    </div>
+    <div id="cineDetail" class="hidden"></div>
+  </section>
+
+  <section id="fav" class="hidden" aria-label="Mi lista">
+    <div id="favList" class="list"></div>
+    <div id="favEmpty" class="empty hidden"><h2>Tu lista está vacía</h2><p>Toca el corazón en un canal o una película para tenerlo aquí.</p><button class="pill" data-go="tv">Ver canales</button></div>
+    <p class="about-note">Mi TV usa señales gratuitas que emiten los propios canales, películas de <a href="https://archive.org/details/feature_films" target="_blank" rel="noopener">Internet Archive</a> y marcadores de ESPN.<br><a href="THIRD_PARTY_NOTICES.md">Créditos y licencias</a></p>
+  </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button data-view="home" class="on" aria-current="page"><svg class="ui-icon"><use href="#i-home"/></svg><span>Inicio</span></button>
+    <button data-view="futbol"><svg class="ui-icon"><use href="#i-ball"/></svg><span>Fútbol</span></button>
+    <button data-view="tv"><svg class="ui-icon"><use href="#i-tv"/></svg><span>TV</span></button>
+    <button data-view="cine"><svg class="ui-icon"><use href="#i-film"/></svg><span>Películas</span></button>
+    <button data-view="fav"><svg class="ui-icon"><use href="#i-heart"/></svg><span>Mi lista</span></button>
+  </nav>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <!-- Reproductor: pantalla completa (open) o barra pequeña (dock) -->
+  <section id="player" class="tvp" aria-label="Reproductor">
+    <div class="tvp-top">
+      <button id="pMin" class="icon-btn line" type="button" aria-label="Minimizar"><svg class="ui-icon"><use href="#i-down"/></svg></button>
+      <span id="pLabel" class="tvp-label"></span>
+      <button id="pClose" class="icon-btn line" type="button" aria-label="Cerrar"><svg class="ui-icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="screen">
+      <video id="video" playsinline controls preload="metadata"></video>
+      <div id="pMsg" class="screen-msg hidden" role="status"></div>
+    </div>
+    <button id="pInfo" class="tvp-info" type="button">
+      <b id="pTitle"></b><small id="pSub"></small>
+    </button>
+    <div class="tvp-controls">
+      <button id="pPrev" class="icon-btn line" type="button" aria-label="Canal anterior"><svg class="ui-icon"><use href="#i-prev"/></svg></button>
+      <button id="pFav" class="pill" type="button"></button>
+      <button id="pNext" class="icon-btn line" type="button" aria-label="Canal siguiente"><svg class="ui-icon"><use href="#i-next"/></svg></button>
+    </div>
+    <div id="pQueueWrap" class="tvp-queue"><h3>Otros canales</h3><div id="pQueue" class="list"></div></div>
+  </section>
+
+  <dialog id="addDlg" class="dlg">
+    <form id="addForm" method="dialog">
+      <h2>Agregar canal</h2>
+      <p class="muted small">Pega el enlace de una señal en vivo que termine en .m3u8 y empiece por https.</p>
+      <label for="addName">Nombre</label><input id="addName" class="field" required maxlength="60" autocomplete="off">
+      <label for="addUrl">Enlace</label><input id="addUrl" class="field" type="url" required placeholder="https://" autocomplete="off">
+      <p id="addErr" class="dlg-err" role="alert"></p>
+      <div class="dlg-actions"><button id="addCancel" class="pill" type="button">Cancelar</button><button class="primary-btn" type="submit">Agregar canal</button></div>
+    </form>
+  </dialog>
+
+  <script src="channels.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
