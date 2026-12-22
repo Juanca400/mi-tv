@@ -225,3 +225,19 @@ body.player-open { overflow: hidden; }
 @media (orientation: landscape) and (max-height: 500px) {
   .tvp.open .screen { max-height: calc(100svh - 60px); }
 }
+
+/* Editor de canales */
+[hidden] { display: none !important; }
+.dlg { position: fixed; max-height: calc(100dvh - 32px); overflow-y: auto; }
+.dlg-x { position: absolute; top: 14px; right: 14px; }
+.dlg .tabs { margin: 14px 0 4px; }
+.dlg select.field { appearance: none; -webkit-appearance: none; padding-right: 42px; background: #1c2821 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%239aaa9f' stroke-width='2'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center; }
+.dlg textarea { resize: vertical; line-height: 1.45; }
+.dlg-note { margin: 8px 0 0; }
+.dlg .check { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.dlg .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.dlg-err.muted { color: var(--muted); }
+.dlg-err.good { color: #8be8a3; }
+.dlg-actions { flex-wrap: wrap; }
+.preview { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 16px; border-radius: 14px; background: #000; }
+.pill.danger { color: #ff9d94; margin-right: auto; }

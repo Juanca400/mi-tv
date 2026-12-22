@@ -27,8 +27,8 @@ function toast(msg, ms = 2600) {
 }
 
 /* ================= Estado ================= */
-// Un "título" (item) es un canal {kind:'tv', id, name, info, url} o una película {kind:'movie', id, name, info, thumb}.
-const CATS = [['todos', 'Todos'], ['futbol', 'Fútbol'], ['nacional', 'Nacionales'], ['regional', 'Regionales'], ['noticias', 'Noticias'], ['musica', 'Música'], ['mios', 'Agregados']];
+// Un "título" (item) es un canal {kind:'tv', id, name, info, url} (con web:true si es una página que se abre aparte) o una película {kind:'movie', id, name, info, thumb}.
+const CATS = [['todos', 'Todos'], ['futbol', 'Fútbol'], ['nacional', 'Nacionales'], ['regional', 'Regionales'], ['noticias', 'Noticias'], ['musica', 'Música'], ['otros', 'Otros'], ['mios', 'Mis canales']];
 let custom = store.get('custom', []);
 let favs = store.get('favs', []);       // [{kind,id,...}]; de los canales de la lista solo importa el id
 let resume = store.get('resume', {});   // id de película -> {t, d, at, item, src}
@@ -57,6 +57,7 @@ const art = i => i.kind === 'movie'
 
 function openItem(i, list) {
   if (i.kind === 'movie') { setView('cine'); openMovie(i); }
+  else if (i.web) window.open(i.url, '_blank', 'noopener');
   else playChannel(i, list);
 }
 function card(i, list) {
@@ -73,16 +74,11 @@ function row(i, list) {
   const on = isFav(i);
   const mine = i.kind === 'tv' && custom.some(c => c.id === i.id);
   d.innerHTML = `<button type="button" class="row-main">${art(i)}<span class="row-text"><span class="t">${esc(i.name)}</span><span class="a">${esc(i.info)}</span></span></button>` +
-    (mine ? `<button type="button" class="icon-btn line dim" data-del aria-label="Borrar ${esc(i.name)}">${icon('trash')}</button>` : '') +
+    (mine ? `<button type="button" class="icon-btn line dim" data-edit aria-label="Editar ${esc(i.name)}">${icon('edit')}</button>` : '') +
     `<button type="button" class="icon-btn line heart ${on ? 'fav-on' : 'dim'}" data-fav aria-pressed="${on}" aria-label="${on ? 'Quitar de' : 'Agregar a'} Mi lista: ${esc(i.name)}">${icon('heart')}</button>`;
   d.querySelector('.row-main').onclick = () => openItem(i, list);
   d.querySelector('[data-fav]').onclick = () => toggleFav(i);
-  if (mine) d.querySelector('[data-del]').onclick = () => {
-    if (!confirm(`¿Borrar el canal "${i.name}"?`)) return;
-    custom = custom.filter(c => c.id !== i.id); store.set('custom', custom);
-    favs = favs.filter(f => keyOf(f) !== keyOf(i)); store.set('favs', favs);
-    renderAll();
-  };
+  if (mine) d.querySelector('[data-edit]').onclick = () => openEditor(custom.find(c => c.id === i.id));
   return d;
 }
 function linkRow(l) {
@@ -121,18 +117,18 @@ function renderShelves() {
     el.replaceChildren(...items.map(i => card(i, items.filter(x => x.kind === 'tv'))));
   });
   $$('[data-hide-empty]').forEach(el => el.classList.toggle('hidden', !src[el.dataset.hideEmpty].length));
-  const last = all.find(c => c.id === store.get('last', '')) || all[0];
+  const last = all.find(c => c.id === store.get('last', '') && !c.web) || all[0];
   $('heroPlay').querySelector('span').textContent = 'Ver ' + last.name;
   $('heroPlay').onclick = () => playChannel(last, last.cat === 'futbol' ? src.futbol : all);
 }
 function renderTV() {
-  const cats = CATS.filter(c => c[0] !== 'mios' || custom.length);
+  const cats = CATS.filter(([k]) => k === 'mios' ? custom.length : k !== 'otros' || custom.some(c => c.cat === 'otros'));
   if (!cats.some(c => c[0] === tvCat)) tvCat = 'todos';
   chips($('tvCats'), cats, tvCat, k => { tvCat = k; renderTV(); });
   const q = plain($('tvQ').value.trim());
-  const list = channels().filter(c => (tvCat === 'todos' || c.cat === tvCat) && (!q || plain(c.name + ' ' + c.info).includes(q)));
+  const list = channels().filter(c => (tvCat === 'todos' || (tvCat === 'mios' ? custom.some(x => x.id === c.id) : c.cat === tvCat)) && (!q || plain(c.name + ' ' + c.info).includes(q)));
   if (list.length) $('tvList').replaceChildren(...list.map(c => row(c, list)));
-  else $('tvList').innerHTML = '<p class="hint muted">Ningún canal con ese nombre. Prueba en los enlaces de abajo o agrégalo tú.</p>';
+  else $('tvList').innerHTML = '<p class="hint muted">Ningún canal con ese nombre. Prueba en los enlaces de abajo o agrégalo con el botón Agregar canal.</p>';
 }
 function renderFavs() {
   const items = favItems();
@@ -382,7 +378,7 @@ let retry = () => {};
 function playChannel(c, list) {
   saveResume();
   retry = () => playChannel(c, queue);
-  queue = (list && list.length ? list : channels()).filter(x => x.kind === 'tv');
+  queue = (list && list.length ? list : channels()).filter(x => x.kind === 'tv' && !x.web);
   current = c;
   const seq = ++playSeq;
   resetVideo(); showPlayer(); showMsg('<span class="spin">Conectando…</span>');
@@ -519,21 +515,162 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') dockPlayer();
   else if (current.kind === 'tv' && (e.key === 'PageUp' || e.key === 'PageDown')) { e.preventDefault(); zap(e.key === 'PageUp' ? -1 : 1); }
 });
-$('addBtn').onclick = () => { $('addForm').reset(); $('addErr').textContent = ''; $('addDlg').showModal(); };
+
+/* ================= Mis canales: agregar, editar, probar y borrar ================= */
+const MY_CATS = CATS.filter(([k]) => k !== 'todos' && k !== 'mios');
+[$('addCat'), $('manyCat')].forEach(el => el.replaceChildren(...MY_CATS.map(([k, l]) => new Option(l, k))));
+let editing = null, testHls = null, testSeq = 0;
+
+// Entiende la dirección escrita. Devuelve {url, web} o {error}.
+function readAddress(text, direct) {
+  let t = text.trim();
+  if (!t) return { error: 'Escribe la dirección del canal.' };
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(t) || /^[\w.-]+:\d+(\/|$)/.test(t)) t = 'https://' + t.replace(/^\/+/, '');
+  let u;
+  try { u = new URL(t); } catch { return { error: 'Esa dirección no es válida. Revisa que esté completa.' }; }
+  const video = direct || /\.(m3u8|mp4)($|[?#&/])/i.test(u.href);
+  if (u.protocol === 'http:' && video) return { error: 'Esta señal empieza por http y el celular la bloquea. Busca la misma con https.' };
+  if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) return { error: 'La dirección debe empezar por https://' };
+  return { url: u.href, web: !video };
+}
+function stopTest() {
+  testSeq++;
+  if (testHls) { testHls.destroy(); testHls = null; }
+  const v = $('addVideo');
+  v.pause(); v.removeAttribute('src'); v.load();
+  $('addTest').hidden = true;
+}
+// Intenta reproducir la señal sin sonido y dice si llegó imagen.
+async function testSignal(url) {
+  stopTest();
+  const seq = testSeq, v = $('addVideo');
+  $('addTest').hidden = false;
+  const Hls = !isApple && !/\.mp4/i.test(url) ? await loadHls().catch(() => null) : null;
+  if (seq !== testSeq) return null;
+  return new Promise(done => {
+    let timer = 0;
+    const end = ok => { clearTimeout(timer); v.onplaying = v.onerror = null; done(seq === testSeq ? ok : null); };
+    timer = setTimeout(() => end(false), 15000);
+    v.onplaying = () => end(true);
+    v.onerror = () => { if (v.getAttribute('src') && !testHls) end(false); };
+    if (Hls?.isSupported()) {
+      testHls = new Hls({ manifestLoadingMaxRetry: 0 });
+      testHls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) end(false); });
+      testHls.loadSource(url); testHls.attachMedia(v);
+    } else v.src = url;
+    v.play().catch(() => {});
+  });
+}
+function describeAddress() {
+  const text = $('addUrl').value.trim();
+  const a = readAddress(text, $('addDirect').checked);
+  $('addKind').textContent = !text ? 'Pega la dirección de la señal (.m3u8) o de la página del canal.'
+    : a.error ? '' : a.web ? 'Es una página: se abrirá aparte, fuera de la app.' : 'Es una señal: se verá dentro de la app.';
+  $('addDirectWrap').hidden = !text || (!a.web && !$('addDirect').checked) || !!a.error && !$('addDirect').checked;
+  $('addTry').hidden = !!text && !a.error && a.web;
+}
+function addMode(m) {
+  $$('#addTabs button').forEach(b => { b.classList.toggle('on', b.dataset.mode === m); b.setAttribute('aria-pressed', b.dataset.mode === m); });
+  $('addForm').hidden = m !== 'one'; $('manyForm').hidden = m !== 'many';
+  stopTest();
+}
+function openEditor(c) {
+  editing = c || null;
+  $('addForm').reset(); $('manyForm').reset();
+  $('addErr').textContent = $('manyErr').textContent = '';
+  $('addErr').className = 'dlg-err';
+  $('addTitle').textContent = c ? 'Editar canal' : 'Agregar canal';
+  $('addSave').textContent = c ? 'Guardar cambios' : 'Agregar canal';
+  $('addTabs').hidden = !!c; $('addDel').hidden = !c;
+  if (c) {
+    $('addName').value = c.name; $('addUrl').value = c.url;
+    $('addCat').value = MY_CATS.some(([k]) => k === c.cat) ? c.cat : 'otros';
+    $('addDirect').checked = !c.web && readAddress(c.url).web;
+  } else $('addCat').value = MY_CATS.some(([k]) => k === tvCat) && view === 'tv' ? tvCat : 'futbol';
+  addMode('one'); describeAddress();
+  $('addDlg').showModal();
+}
+const COLORS = ['#0f766e', '#1d4ed8', '#7c3aed', '#be185d', '#b45309', '#15803d', '#b91c1c', '#0369a1'];
+let made = 0;
+const newChannel = (name, a, cat) => ({
+  id: 'mio-' + Date.now().toString(36) + '-' + (made++).toString(36), cat, name: name.slice(0, 60),
+  info: a.web ? 'Agregado por ti, se abre aparte' : 'Agregado por ti', color: COLORS[(custom.length + made) % COLORS.length], url: a.url, ...(a.web ? { web: true } : {}),
+});
+function saveCustom() { store.set('custom', custom); renderAll(); }
+function showMine() { tvCat = 'mios'; $('tvQ').value = ''; setView('tv'); renderTV(); }
+
+// Acepta "nombre, dirección" por línea, direcciones solas y listas M3U.
+function parseMany(text, cat) {
+  const out = [], seen = new Set(custom.map(c => c.url));
+  let name = '', bad = 0, dup = 0;
+  text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(l => {
+    if (/^#EXTINF/i.test(l)) { name = l.replace(/"[^"]*"/g, '').split(',').slice(1).join(',').trim(); return; }
+    if (l[0] === '#') return;
+    const m = /^(.*?)[\s,;|]*((?:https?:)\/\/\S+)$/i.exec(l);
+    const a = m ? readAddress(m[2]) : { error: true };
+    const n = (m && m[1].trim()) || name;
+    name = '';
+    if (a.error) { bad++; return; }
+    if (seen.has(a.url)) { dup++; return; }
+    seen.add(a.url);
+    out.push(newChannel(n || new URL(a.url).hostname.replace(/^www\./, ''), a, cat));
+  });
+  return { out, bad, dup };
+}
+
+$('addBtn').onclick = () => openEditor();
 $('addCancel').onclick = () => $('addDlg').close();
+$('addDlg').addEventListener('close', () => { stopTest(); editing = null; });
+$$('#addTabs button').forEach(b => { b.onclick = () => addMode(b.dataset.mode); });
+$('addUrl').oninput = $('addDirect').onchange = () => { stopTest(); $('addErr').textContent = ''; $('addErr').className = 'dlg-err'; describeAddress(); };
+$('addTry').onclick = async () => {
+  const a = readAddress($('addUrl').value, $('addDirect').checked), e = $('addErr');
+  e.className = 'dlg-err';
+  if (a.error) { e.textContent = a.error; return; }
+  e.className = 'dlg-err muted'; e.textContent = 'Probando la señal…';
+  const ok = await testSignal(a.url);
+  if (ok === null) return;
+  e.className = 'dlg-err' + (ok ? ' good' : '');
+  e.textContent = ok ? 'Funciona: llegó imagen.' : 'No llegó imagen. Puede estar apagada, vencida o no permitir verse en otras apps. Igual puedes guardarla.';
+  if (!ok) stopTest();
+};
 $('addForm').onsubmit = e => {
   e.preventDefault();
-  const name = $('addName').value.trim();
-  let u;
-  try { u = new URL($('addUrl').value.trim()); } catch { u = null; }
-  if (!name || !u || u.protocol !== 'https:') { $('addErr').textContent = 'Escribe un nombre y un enlace que empiece por https.'; return; }
-  if (!/\.m3u8/i.test(u.href)) { $('addErr').textContent = 'Ese enlace no parece una señal en vivo. Debe tener .m3u8.'; return; }
-  custom.push({ id: 'mio-' + Date.now().toString(36), cat: 'mios', name, info: 'Agregado por ti', color: '#2e6040', url: u.href });
-  store.set('custom', custom);
+  const err = m => { $('addErr').className = 'dlg-err'; $('addErr').textContent = m; };
+  const name = $('addName').value.trim(), a = readAddress($('addUrl').value, $('addDirect').checked), cat = $('addCat').value;
+  if (!name) { err('Escribe el nombre del canal.'); $('addName').focus(); return; }
+  if (a.error) { err(a.error); $('addUrl').focus(); return; }
+  const same = channels().find(c => c.url === a.url && c.id !== editing?.id);
+  if (same) { err(`Esa dirección ya está en la app: ${same.name}.`); return; }
+  const was = editing;
+  if (was) custom = custom.map(c => c.id === was.id ? { ...newChannel(name, a, cat), id: was.id, color: was.color } : c);
+  else custom.push(newChannel(name, a, cat));
   $('addDlg').close();
-  tvCat = 'mios'; $('tvQ').value = ''; setView('tv'); renderAll();
-  toast('Canal agregado');
+  saveCustom();
+  if (!was) showMine();
+  toast(was ? 'Cambios guardados' : 'Canal agregado');
 };
+$('addDel').onclick = () => {
+  const c = editing;
+  if (!c || !confirm(`¿Borrar el canal "${c.name}"?`)) return;
+  custom = custom.filter(x => x.id !== c.id);
+  favs = favs.filter(f => keyOf(f) !== 'tv:' + c.id); store.set('favs', favs);
+  $('addDlg').close();
+  if (current && current.kind === 'tv' && current.id === c.id) closePlayer();
+  saveCustom(); toast('Canal borrado');
+};
+$('manyForm').onsubmit = e => {
+  e.preventDefault();
+  const { out, bad, dup } = parseMany($('manyText').value, $('manyCat').value);
+  if (!out.length) {
+    $('manyErr').textContent = dup ? 'Esos canales ya los tienes.' : bad ? 'Ninguna dirección sirve. Las señales deben empezar por https.' : 'Escribe al menos un canal con su dirección.';
+    return;
+  }
+  custom.push(...out);
+  $('addDlg').close(); saveCustom(); showMine();
+  toast([out.length === 1 ? '1 canal agregado' : out.length + ' canales agregados', dup ? dup + ' ya los tenías' : '', bad ? bad + ' con dirección que no sirve' : ''].filter(Boolean).join(', '), 4500);
+};
+
 // Los marcadores se refrescan solos mientras la app está a la vista.
 setInterval(() => { if (!document.hidden && (view === 'home' || view === 'futbol')) loadMatches(); }, 65000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && (view === 'home' || view === 'futbol')) loadMatches(); });

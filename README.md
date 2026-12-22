@@ -7,7 +7,7 @@ Fútbol, canales de Colombia y películas gratis, con el mismo diseño de Mi Mú
 - **TV**: canales públicos y de noticias de Colombia. Caracol, RCN y varios regionales se abren en su página oficial.
 - **Películas**: cine de dominio público o Creative Commons de Internet Archive, con subtítulos si los trae. Recuerda dónde quedaste.
 - **Mi lista**: canales y películas favoritas, guardadas en este dispositivo.
-- **Agregar canal**: para sumar una señal `.m3u8` que ya tengas.
+- **Agregar canal**: escribes el nombre y la dirección (señal `.m3u8` o página del canal), eliges la categoría y puedes probarla antes de guardar. En "Varios a la vez" pegas muchos, uno por línea o como lista M3U. Con el lápiz editas o borras los tuyos. Se guardan en este dispositivo.
 
 ## Ponerla en internet (GitHub Pages, gratis)
 1. Crea un repositorio público llamado `mi-tv`.

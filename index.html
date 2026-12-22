@@ -30,7 +30,7 @@
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
     <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
   </svg>
 
   <header class="top">
@@ -126,15 +126,27 @@
     <div id="pQueueWrap" class="tvp-queue"><h3>Otros canales</h3><div id="pQueue" class="list"></div></div>
   </section>
 
-  <dialog id="addDlg" class="dlg">
-    <form id="addForm" method="dialog">
-      <h2>Agregar canal</h2>
-      <p class="muted small">Pega el enlace de una señal en vivo que termine en .m3u8 y empiece por https.</p>
-      <label for="addName">Nombre</label><input id="addName" class="field" required maxlength="60" autocomplete="off">
-      <label for="addUrl">Enlace</label><input id="addUrl" class="field" type="url" required placeholder="https://" autocomplete="off">
+  <dialog id="addDlg" class="dlg" aria-labelledby="addTitle">
+    <h2 id="addTitle">Agregar canal</h2>
+    <div id="addTabs" class="tabs"><button type="button" data-mode="one" class="on" aria-pressed="true">Un canal</button><button type="button" data-mode="many" aria-pressed="false">Varios a la vez</button></div>
+    <form id="addForm" novalidate>
+      <label for="addName">Nombre</label><input id="addName" class="field" maxlength="60" autocomplete="off" placeholder="Ej.: Canal de mi barrio">
+      <label for="addUrl">Dirección</label><input id="addUrl" class="field" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://" autocomplete="off">
+      <p id="addKind" class="muted small dlg-note">Pega la dirección de la señal (.m3u8) o de la página del canal.</p>
+      <label class="check" id="addDirectWrap" hidden><input id="addDirect" type="checkbox"> Es una señal de video, no una página</label>
+      <label for="addCat">Categoría</label><select id="addCat" class="field"></select>
+      <div id="addTest" hidden><video id="addVideo" class="preview" muted playsinline></video></div>
       <p id="addErr" class="dlg-err" role="alert"></p>
-      <div class="dlg-actions"><button id="addCancel" class="pill" type="button">Cancelar</button><button class="primary-btn" type="submit">Agregar canal</button></div>
+      <div class="dlg-actions"><button id="addDel" class="pill danger" type="button" hidden>Borrar canal</button><button id="addTry" class="pill" type="button">Probar</button><button id="addSave" class="primary-btn" type="submit">Agregar canal</button></div>
     </form>
+    <form id="manyForm" novalidate hidden>
+      <p class="muted small">Escribe un canal por línea: el nombre, una coma y la dirección. También puedes pegar una lista M3U.</p>
+      <label for="manyText">Canales</label><textarea id="manyText" class="field" rows="7" autocapitalize="off" spellcheck="false" placeholder="Mi canal, https://ejemplo.com/vivo.m3u8"></textarea>
+      <label for="manyCat">Categoría</label><select id="manyCat" class="field"></select>
+      <p id="manyErr" class="dlg-err" role="alert"></p>
+      <div class="dlg-actions"><button class="primary-btn" type="submit">Agregar canales</button></div>
+    </form>
+    <button id="addCancel" class="icon-btn line dlg-x" type="button" aria-label="Cerrar"><svg class="ui-icon"><use href="#i-close"/></svg></button>
   </dialog>
 
   <script src="channels.js"></script>
